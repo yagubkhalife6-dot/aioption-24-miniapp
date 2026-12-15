@@ -350,42 +350,83 @@ body {
 
 <style id="aioption-24-neon-bull-theme">
   :root {
-    --neon-gold: #ffd166;
-    --neon-green: #22ff88;
-    --neon-blue: #38bdf8;
+    --neon-gold: #ffcf40;
+    --neon-green: #00ff88;
+    --neon-blue: #00d9ff;
   }
 
+  /* درخشش نعونی متعادل و باکیفیت در کل داشبورد */
+  body {
+    background-color: #050911 !important;
+  }
+
+  /* نعونی آبی و سبز روی کارت‌ها */
+  .card, .panel, .box, [class*="card"], [class*="panel"] {
+    border: 1px solid rgba(0, 217, 255, 0.42) !important;
+    box-shadow:
+      0 0 12px rgba(0, 217, 255, 0.22),
+      0 0 24px rgba(0, 255, 136, 0.12),
+      inset 0 0 12px rgba(0, 217, 255, 0.08) !important;
+  }
+
+  /* تاکید طلایی نعونی روی دکمه‌ها و المان‌های شاخص */
+  button, [role="button"], .badge, .pill {
+    transition: all 0.2s ease;
+  }
+
+  button[class*="gold"], button[class*="primary"], .btn-gold, .btn-primary {
+    border: 1px solid rgba(255, 207, 64, 0.85) !important;
+    box-shadow:
+      0 0 14px rgba(255, 207, 64, 0.55),
+      0 0 28px rgba(255, 207, 64, 0.25) !important;
+  }
+
+  /* نئون روی متن‌ها و اعداد شاخص */
+  [class*="green"], .text-green, .profit, .positive {
+    text-shadow: 0 0 10px rgba(0, 255, 136, 0.55) !important;
+  }
+
+  /* کادر نمودار با نئون چندگانه آبی + سبز + طلایی */
   .aioption-bull-target-card {
     position: relative !important;
     overflow: hidden !important;
     border-radius: 18px !important;
-    border: 1px solid rgba(56, 189, 248, 0.36) !important;
+    border: 1.5px solid rgba(0, 217, 255, 0.65) !important;
+    background: linear-gradient(155deg, rgba(6, 14, 26, 0.95) 0%, rgba(8, 22, 24, 0.95) 55%, rgba(16, 15, 8, 0.95) 100%) !important;
     box-shadow:
-      0 0 18px rgba(56, 189, 248, 0.14),
-      0 0 26px rgba(34, 255, 136, 0.09),
-      0 0 14px rgba(255, 209, 102, 0.07) !important;
+      0 0 16px rgba(0, 217, 255, 0.35),
+      0 0 28px rgba(0, 255, 136, 0.22),
+      0 0 36px rgba(255, 207, 64, 0.16),
+      inset 0 0 18px rgba(0, 217, 255, 0.12) !important;
   }
 
+  /* تصویر گاو وحشی متناسب و واضح داخل کادر نمودار */
   .aioption-bull-bg-layer {
     position: absolute !important;
-    inset: 0 !important;
+    left: 50% !important;
+    top: 54% !important;
+    transform: translate(-50%, -50%) !important;
+    width: 82% !important;
+    height: 68% !important;
     background-image: url("./bull.jpg") !important;
-    background-size: cover !important;
-    background-position: center 45% !important;
+    background-size: contain !important;
+    background-position: center center !important;
     background-repeat: no-repeat !important;
-    opacity: 0.34 !important;
-    filter: contrast(1.15) saturate(1.22) brightness(0.98) !important;
+    opacity: 0.62 !important;
+    filter: contrast(1.25) saturate(1.35) brightness(1.08) drop-shadow(0 0 12px rgba(255, 207, 64, 0.28)) !important;
     pointer-events: none !important;
     z-index: 0 !important;
   }
 
+  /* گرادیان ظریف تا نمودار سبز و دکمه‌ها کاملاً خوانا و درخشان بمانند */
   .aioption-bull-overlay-layer {
     position: absolute !important;
     inset: 0 !important;
     background:
-      radial-gradient(circle at 15% 18%, rgba(56, 189, 248, 0.16), transparent 55%),
-      radial-gradient(circle at 85% 80%, rgba(34, 255, 136, 0.14), transparent 55%),
-      linear-gradient(180deg, rgba(6, 12, 20, 0.35) 0%, rgba(6, 12, 20, 0.68) 100%) !important;
+      radial-gradient(circle at 20% 20%, rgba(0, 217, 255, 0.16), transparent 48%),
+      radial-gradient(circle at 80% 75%, rgba(0, 255, 136, 0.15), transparent 50%),
+      radial-gradient(circle at 50% 52%, rgba(255, 207, 64, 0.08), transparent 60%),
+      linear-gradient(180deg, rgba(5, 10, 18, 0.35) 0%, rgba(5, 10, 18, 0.22) 50%, rgba(5, 10, 18, 0.52) 100%) !important;
     pointer-events: none !important;
     z-index: 1 !important;
   }
@@ -395,9 +436,9 @@ body {
     z-index: 2 !important;
   }
 
-  .aioption-bull-target-card button,
-  .aioption-bull-target-card [role="button"] {
-    box-shadow: 0 0 12px rgba(255, 209, 102, 0.22) !important;
+  .aioption-bull-target-card svg path,
+  .aioption-bull-target-card svg polyline {
+    filter: drop-shadow(0 0 7px rgba(0, 255, 136, 0.7)) !important;
   }
 </style>
 
@@ -1271,7 +1312,6 @@ setInterval(() => {
     const allEls = Array.from(document.querySelectorAll("div, section, article"));
     let targetCard = null;
 
-    // اول کوچک‌ترین کادری را پیدا می‌کنیم که هم "سیگنال و چرخه جدید" دارد و هم نمودار یا ارز را شامل می‌شود
     const matches = allEls.filter(el => {
       const txt = el.innerText || "";
       const rect = el.getBoundingClientRect();
@@ -1281,7 +1321,6 @@ setInterval(() => {
     });
 
     if (matches.length > 0) {
-      // کوچک‌ترین کادر منطبق معمولاً دقیقاً خودِ کارت نمودار است
       matches.sort((a, b) => {
         const ra = a.getBoundingClientRect();
         const rb = b.getBoundingClientRect();
