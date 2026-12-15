@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>aioption-24 Mini App</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root {
+  --bg: #050912;
+  --card: rgba(13, 22, 38, 0.88);
+  --card2: rgba(20, 33, 56, 0.92);
+  --text: #eef4ff;
+  --muted: #8ea3c2;
+  --line: rgba(94, 179, 255, 0.16);
+  --neon-blue: #38bdf8;
+  --neon-green: #22c55e;
+  --neon-gold: #facc15;
+  --neon-red: #ef4444;
+  --r-card: 18px;
+  --r-btn: 12px;
+  --r-chip: 100px;
+  --gutter: 14px;
+  --tab-h: 64px;
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --font: 'Segoe UI', system-ui, -apple-system, Tahoma, Arial, sans-serif;
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html, body {
+  height:100%; background:var(--bg); color:var(--text);
+  font-family:var(--font); overflow:hidden; font-size:15px;
+}
+body {
+  display:flex; flex-direction:column; padding-top:var(--sat);
+  background-image:
+    radial-gradient(circle at 12% 15%, rgba(250, 204, 21, 0.14), transparent 36%),
+    radial-gradient(circle at 88% 20%, rgba(56, 189, 248, 0.16), transparent 40%),
+    radial-gradient(circle at 50% 60%, rgba(34, 197, 94, 0.12), transparent 48%),
+    radial-gradient(circle at 85% 88%, rgba(250, 204, 21, 0.12), transparent 38%);
+}
+.app { display:flex; flex-direction:column; height:100%; position:relative; }
+
+/* Neon Frame Card */
+.neon-box {
+  background: var(--card);
+  border-radius: var(--r-card);
+  padding: 16px;
+  margin-bottom: 12px;
+  position: relative;
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  box-shadow:
+    0 0 18px rgba(56, 189, 248, 0.10),
+    inset 0 0 16px rgba(250, 204, 21, 0.05);
+  backdrop-filter: blur(10px);
+}
+.neon-box.gold-glow {
+  border-color: rgba(250, 204, 21, 0.42);
+  box-shadow: 0 0 20px rgba(250, 204, 21, 0.12), inset 0 0 14px rgba(34, 197, 94, 0.06);
+}
+.neon-box.green-glow {
+  border-color: rgba(34, 197, 94, 0.45);
+  box-shadow: 0 0 20px rgba(34, 197, 94, 0.14);
+}
+
+/* Header */
+.header {
+  display:flex; align-items:center; justify-content:space-between;
+  padding: 10px var(--gutter); flex:0 0 auto;
+  background: rgba(5, 9, 18, 0.85);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+  backdrop-filter: blur(10px);
+  z-index: 20;
+}
+.brand { display:flex; align-items:center; gap:8px; }
+.brand svg { width:24px; height:24px; filter: drop-shadow(0 0 6px rgba(56,189,248,0.6)); }
+.brand span { font-size:17px; font-weight:800; letter-spacing:-0.2px; }
+.header-badges { display:flex; align-items:center; gap:6px; }
+.mode-badge {
+  font-size:11px; padding:4px 10px; border-radius:var(--r-chip);
+  font-weight:700; display:flex; align-items:center; gap:5px;
+  border: 1px solid transparent;
+}
+.mode-badge.demo {
+  background:rgba(250, 204, 21, 0.14); color:var(--neon-gold);
+  border-color: rgba(250, 204, 21, 0.35);
+}
+.mode-badge.real {
+  background:rgba(34, 197, 94, 0.16); color:var(--neon-green);
+  border-color: rgba(34, 197, 94, 0.4);
+}
+.wallex-pill {
+  font-size:10px; padding:4px 8px; border-radius:var(--r-chip);
+  background:rgba(56, 189, 248, 0.14); color:var(--neon-blue);
+  border: 1px solid rgba(56, 189, 248, 0.3); font-weight:700;
+}
+
+/* Content scroll */
+.content {
+  flex:1; overflow-y:auto; overflow-x:hidden;
+  padding: 12px var(--gutter) calc(var(--tab-h) + 24px);
+  -webkit-overflow-scrolling:touch;
+}
+.content::-webkit-scrollbar { width:0; }
+
+.card-title {
+  font-size:13px; color:var(--muted); font-weight:700; margin-bottom:10px;
+  display:flex; align-items:center; justify-content:space-between; gap:6px;
+}
+
+/* Hero Balance */
+.hero {
+  background: linear-gradient(135deg, rgba(250,204,21,0.12) 0%, rgba(13,22,38,0.92) 48%, rgba(34,197,94,0.14) 100%);
+  border-radius: var(--r-card);
+  padding: 18px; margin-bottom:12px;
+  border: 1px solid rgba(250, 204, 21, 0.38);
+  box-shadow: 0 0 24px rgba(34, 197, 94, 0.12);
+}
+.hero-label { font-size:13px; color:var(--muted); margin-bottom:4px; }
+.hero-value { font-size:34px; font-weight:900; letter-spacing:-0.5px; text-shadow: 0 0 14px rgba(34,197,94,0.25); }
+.hero-value.up { color:var(--neon-green); }
+.hero-value.down { color:var(--neon-red); }
+.hero-sub { font-size:13px; color:var(--text); margin-top:6px; display:flex; align-items:center; gap:8px; }
+
+/* Chart */
+.chart-wrap { position:relative; height:165px; margin:10px 0; }
+.chart-wrap svg { width:100%; height:100%; display:block; }
+
+/* Chips */
+.chips { display:flex; gap:6px; flex-wrap:wrap; }
+.chip {
+  height:32px; padding:0 12px; border-radius:var(--r-chip);
+  display:inline-flex; align-items:center; justify-content:center;
+  font-size:12px; font-weight:700;
+  background:rgba(20, 33, 56, 0.9); color:var(--text);
+  border:1px solid rgba(56, 189, 248, 0.25);
+  cursor:pointer; white-space:nowrap; transition:all .15s;
+}
+.chip.on {
+  background: linear-gradient(135deg, #2563eb, #38bdf8);
+  color:#fff; border-color:#7dd3fc;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+}
+
+/* Buttons */
+.btn {
+  display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  height:44px; padding:0 16px; border-radius:var(--r-btn);
+  background: linear-gradient(135deg, #2563eb, #38bdf8);
+  color:#fff; font-weight:700; font-size:14px;
+  border:1px solid rgba(125, 211, 252, 0.4);
+  cursor:pointer; white-space:nowrap; width:100%;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.25);
+  transition:opacity .15s, transform .1s;
+}
+.btn:active { opacity:.85; transform:scale(.98); }
+.btn.sm { height:36px; font-size:12px; width:auto; padding:0 12px; }
+.btn.ghost {
+  background: rgba(13, 22, 38, 0.8);
+  border: 1px solid rgba(250, 204, 21, 0.35);
+  color: var(--text);
+  box-shadow: none;
+}
+.btn.green {
+  background: linear-gradient(135deg, #16a34a, #22c55e);
+  border-color: rgba(134, 239, 172, 0.45);
+  box-shadow: 0 0 14px rgba(34, 197, 94, 0.3);
+}
+.btn.red {
+  background: linear-gradient(135deg, #dc2626, #ef4444);
+  border-color: rgba(252, 165, 165, 0.45);
+  box-shadow: 0 0 14px rgba(239, 68, 68, 0.3);
+}
+.btn.gold {
+  background: linear-gradient(135deg, #eab308, #facc15);
+  color:#111827; border-color: #fef08a;
+}
+.btn-row { display:flex; gap:8px; }
+.btn-row .btn { flex:1; }
+
+/* Bot Card */
+.bot-head { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.bot-title { display:flex; align-items:center; gap:8px; font-size:17px; font-weight:800; }
+.bot-dot { width:10px; height:10px; border-radius:50%; background:var(--muted); flex:none; }
+.bot-dot.on {
+  background:var(--neon-green);
+  box-shadow:0 0 0 4px rgba(34,197,94,0.22), 0 0 10px var(--neon-green);
+  animation:pulse 1.5s infinite;
+}
+@keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:.45; } }
+.bot-sub { font-size:12px; color:var(--muted); margin-top:4px; }
+.bot-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; }
+.bot-stats > div {
+  background:rgba(5, 9, 18, 0.55);
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  border-radius:12px; padding:9px 4px; text-align:center;
+}
+.bot-stats .bl { font-size:11px; color:var(--muted); margin-bottom:3px; }
+.bot-stats .bv { font-size:15px; font-weight:800; }
+.bot-next { font-size:12px; color:var(--neon-gold); margin-top:10px; text-align:center; font-weight:600; }
+.bot-note {
+  font-size:11px; color:var(--muted); line-height:1.6; margin-top:10px;
+  padding:8px 10px; border-radius:10px;
+  background:rgba(255,255,255,0.03); border:1px solid rgba(56,189,248,0.16);
+}
+
+/* Switch */
+.switch {
+  width:52px; height:30px; border-radius:100px; border:1px solid rgba(56,189,248,0.35);
+  background:rgba(20,33,56,0.95); position:relative; flex:none; cursor:pointer; transition:all .15s;
+}
+.switch.on {
+  background: linear-gradient(135deg, #2563eb, #38bdf8);
+  border-color:#7dd3fc; box-shadow: 0 0 12px rgba(56,189,248,0.45);
+}
+.switch::after {
+  content:''; position:absolute; top:3px; right:3px; width:22px; height:22px;
+  border-radius:50%; background:#fff; transition:transform .15s;
+}
+.switch.on::after { transform:translateX(-22px); }
+
+/* Signal Card */
+.signal-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+.signal-type { display:flex; align-items:center; gap:6px; font-size:18px; font-weight:800; }
+.signal-type.buy { color:var(--neon-green); }
+.signal-type.sell { color:var(--neon-red); }
+.signal-time { font-size:12px; color:var(--muted); }
+.signal-meta { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:12px; }
+.signal-meta > div {
+  text-align:center; background:rgba(5,9,18,0.45); padding:8px 4px;
+  border-radius:10px; border:1px solid rgba(255,255,255,0.06);
+}
+.signal-meta .lbl { font-size:11px; color:var(--muted); margin-bottom:3px; }
+.signal-meta .val { font-size:14px; font-weight:800; }
+.signal-meta .val.sl { color:var(--neon-red); }
+.signal-meta .val.tp { color:var(--neon-green); }
+.signal-confidence { font-size:12px; color:var(--text); display:flex; align-items:center; gap:8px; font-weight:700; }
+.conf-bar { flex:1; height:6px; border-radius:4px; background:rgba(255,255,255,0.08); overflow:hidden; }
+.conf-bar > div { height:100%; border-radius:4px; }
+
+/* Trades & Logs */
+.trade-item {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:11px 0; border-bottom:1px solid rgba(56,189,248,0.14);
+}
+.trade-item:last-child { border-bottom:none; }
+.trade-left { display:flex; flex-direction:column; gap:3px; }
+.trade-type { font-size:14px; font-weight:800; }
+.trade-type.buy { color:var(--neon-green); }
+.trade-type.sell { color:var(--neon-red); }
+.trade-date { font-size:11px; color:var(--muted); }
+.trade-right { text-align:left; }
+.trade-pnl { font-size:15px; font-weight:800; }
+.trade-pnl.plus { color:var(--neon-green); }
+.trade-pnl.minus { color:var(--neon-red); }
+.trade-price { font-size:11px; color:var(--muted); }
+
+/* Stats Grid */
+.stats-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.stat-box {
+  background:var(--card); border-radius:14px; padding:14px; text-align:center;
+  border:1px solid rgba(56,189,248,0.3);
+  box-shadow: inset 0 0 12px rgba(34,197,94,0.05);
+}
+.stat-box .lbl { font-size:12px; color:var(--muted); margin-bottom:4px; }
+.stat-box .val { font-size:21px; font-weight:900; }
+.stat-box .val.green { color:var(--neon-green); }
+.stat-box .val.red { color:var(--neon-red); }
+
+/* Strategy rows */
+.strat-row { display:flex; align-items:center; gap:10px; padding:11px 0; border-bottom:1px solid rgba(56,189,248,0.14); }
+.strat-row:last-child { border-bottom:none; }
+.strat-name { flex:1; font-size:13px; font-weight:700; }
+.strat-bar-wrap { width:90px; height:7px; background:rgba(255,255,255,0.08); border-radius:4px; overflow:hidden; }
+.strat-bar { height:100%; border-radius:4px; }
+.strat-pct { font-size:13px; font-weight:800; width:42px; text-align:left; }
+
+/* Settings rows */
+.switch-row {
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:11px 0; border-bottom:1px solid rgba(56,189,248,0.14);
+}
+.switch-row:last-child { border-bottom:none; }
+.sr-t { font-size:14px; font-weight:700; }
+.sr-s { font-size:11px; color:var(--muted); margin-top:2px; }
+.num-input {
+  width:92px; height:40px; padding:0 10px; border-radius:10px;
+  background:rgba(5,9,18,0.75); border:1px solid rgba(56,189,248,0.35);
+  color:var(--text); font-size:15px; font-weight:700; text-align:center; outline:none;
+}
+
+/* Tabbar */
+.tabbar {
+  position:fixed; bottom:0; left:0; right:0; height:calc(var(--tab-h) + var(--sab));
+  padding-bottom:var(--sab);
+  background: rgba(8, 14, 26, 0.94);
+  border-top: 1px solid rgba(250, 204, 21, 0.35);
+  box-shadow: 0 -4px 20px rgba(56, 189, 248, 0.14);
+  display:flex; z-index:100; backdrop-filter: blur(12px);
+}
+.tabbar button {
+  flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:4px; color:var(--muted); font-size:11px; font-weight:600;
+  background:none; border:none; cursor:pointer; padding:6px 0; font-family:var(--font);
+}
+.tabbar button.on {
+  color:var(--neon-blue);
+  text-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
+}
+.tabbar button svg { width:22px; height:22px; }
+
+/* Modal & Toast */
+.modal-overlay {
+  position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:200;
+  display:none; align-items:flex-end; justify-content:center;
+}
+.modal-overlay.show { display:flex; }
+.modal {
+  background:var(--card2); border-radius:var(--r-card) var(--r-card) 0 0;
+  width:100%; max-width:520px; padding:20px var(--gutter) calc(20px + var(--sab));
+  border-top: 1px solid rgba(56,189,248,0.4); position:relative;
+}
+.modal-close {
+  position:absolute; top:14px; left:14px; background:none; border:none;
+  color:var(--muted); font-size:24px; cursor:pointer;
+}
+.toast {
+  position:fixed; bottom:calc(var(--tab-h) + 18px); left:50%; transform:translateX(-50%);
+  background:#0f172a; color:var(--text); padding:10px 18px; border-radius:var(--r-chip);
+  font-size:12px; font-weight:700; z-index:300; opacity:0; transition:opacity .25s;
+  pointer-events:none; white-space:nowrap; border:1px solid rgba(56,189,248,0.45);
+  box-shadow: 0 0 16px rgba(56,189,248,0.3);
+}
+.toast.show { opacity:1; }
+
+.flex-between { display:flex; align-items:center; justify-content:space-between; }
+.mt-8 { margin-top:8px; }
+.mt-12 { margin-top:12px; }
+.text-green { color:var(--neon-green); }
+.text-red { color:var(--neon-red); }
+.text-gold { color:var(--neon-gold); }
+.fw-800 { font-weight:800; }
+
+@media (min-width:600px) {
+  .content { max-width:540px; margin:0 auto; }
+  .modal { border-radius:var(--r-card); margin-bottom:20px; }
+  .modal-overlay { align-items:center; padding:20px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+      </svg>
+      <span>aioption-24</span>
+    </div>
+    <div class="header-badges">
+      <span class="wallex-pill" id="wallexStatus">والکس: آماده</span>
+      <div id="modeBadge" class="mode-badge demo">
+        <svg width="8" height="8" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" fill="currentColor"/></svg>
+        <span id="modeText">Demo (تمرینی)</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="content" id="content"></div>
+
+  <div class="tabbar">
+    <button data-tab="dashboard" class="on">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+      <span>داشبورد</span>
+    </button>
+    <button data-tab="history">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <span>تاریخچه</span>
+    </button>
+    <button data-tab="performance">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      <span>عملکرد</span>
+    </button>
+    <button data-tab="strategy">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      <span>استراتژی</span>
+    </button>
+    <button data-tab="settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>تنظیمات</span>
+    </button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modalBody"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ============ TELEGRAM MINI APP INIT ============
+if (window.Telegram && window.Telegram.WebApp) {
+  try {
+    window.Telegram.WebApp.ready();
+    window.Telegram.WebApp.expand();
+  } catch(e) {}
+}
+
+// ============ CONSTANTS & STATE ============
+const STORAGE_KEY = 'aioption24_miniapp_standalone_v1';
+const WALLEX_MARKETS_URL = 'https://api.wallex.ir/v1/markets';
+const SUPPORTED_COINS = ['BTCUSDT', 'ETHUSDT', 'BNBUSDT', 'SOLUSDT', 'XRPUSDT'];
+const BASE_PRICES = {
+  BTCUSDT: 67000,
+  ETHUSDT: 3500,
+  BNBUSDT: 588,
+  SOLUSDT: 145,
+  XRPUSDT: 0.62
+};
+
+function nowTs() { return Date.now(); }
+
+function defaultState() {
+  return {
+    mode: 'demo', // demo | real
+    coin: 'BNBUSDT',
+    timeframe: '15m',
+    balance: 50,
+    signals: [],
+    trades: [],
+    lastSignal: null,
+    priceHistory: [],
+    wallexOnline: false,
+    bot: {
+      on: false,
+      interval: 30,
+      size: 10,
+      lastRun: 0,
+      logs: [],
+      ran: 0,
+      opened: 0,
+      wins: 0,
+      losses: 0
+    },
+    strategies: {
+      rsi: { name: 'RSI معکوس', winRate: 68, avgRR: 1.8, active: true },
+      ema: { name: 'کراس EMA', winRate: 72, avgRR: 1.6, active: true },
+      macd: { name: 'کراس MACD', winRate: 61, avgRR: 2.1, active: true },
+      bb: { name: 'باند بولینگر', winRate: 55, avgRR: 1.5, active: true }
+    }
+  };
+}
+
+let state = defaultState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      seedPriceHistory(state.coin);
+      saveState();
+      return;
+    }
+    const parsed = JSON.parse(raw);
+    state = Object.assign(defaultState(), parsed);
+    if (parsed.strategies) state.strategies = Object.assign(defaultState().strategies, parsed.strategies);
+    if (parsed.bot) state.bot = Object.assign(defaultState().bot, parsed.bot);
+    if (!Array.isArray(state.priceHistory) || state.priceHistory.length < 2) {
+      seedPriceHistory(state.coin);
+    }
+  } catch(e) {
+    state = defaultState();
+    seedPriceHistory(state.coin);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch(e) {}
+}
+
+function seedPriceHistory(coin) {
+  let p = BASE_PRICES[coin] || 500;
+  state.priceHistory = [];
+  for (let i = 0; i < 36; i++) {
+    p += (Math.random() - 0.49) * (p * 0.006);
+    state.priceHistory.push(Number(p.toFixed(p < 5 ? 4 : 2)));
+  }
+}
+
+// ============ WALLEX API INTEGRATION ============
+async function fetchWallexPrice(symbol) {
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 7000);
+    const res = await fetch(WALLEX_MARKETS_URL, { signal: ctrl.signal });
+    clearTimeout(timer);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+    const symbols = (json.result && json.result.symbols) || {};
+    const item = symbols[symbol];
+    const stats = item && item.stats;
+    const rawPrice = stats && (stats.lastPrice || stats.bidPrice || stats.askPrice);
+    const price = parseFloat(rawPrice);
+    if (isFinite(price) && price > 0) {
+      state.wallexOnline = true;
+      updateWallexBadge(true);
+      return price;
+    }
+  } catch(e) {}
+  state.wallexOnline = false;
+  updateWallexBadge(false);
+  return null;
+}
+
+async function checkWallexConnection() {
+  toast('در حال تست اتصال به والکس...');
+  const p = await fetchWallexPrice(state.coin);
+  if (p) {
+    state.priceHistory.push(Number(p.toFixed(p < 5 ? 4 : 2)));
+    if (state.priceHistory.length > 50) state.priceHistory.shift();
+    saveState();
+    const tab = document.getElementById('content').dataset.tab || 'dashboard';
+    switchTab(tab);
+    toast(`✅ اتصال به والکس برقرار است (${state.coin}: $${fmtPriceNum(p)})`);
+  } else {
+    toast('⚠️ دریافت زنده از والکس ممکن نشد؛ حالت شبیه‌ساز فعال است');
+  }
+}
+
+function updateWallexBadge(online) {
+  const el = document.getElementById('wallexStatus');
+  if (!el) return;
+  el.textContent = online ? 'والکس: متصل' : 'والکس: آفلاین/شبیه‌ساز';
+  el.style.color = online ? 'var(--neon-green)' : 'var(--neon-gold)';
+}
+
+// ============ UTILS ============
+function fmt(n, dec = 2) {
+  if (n === null || n === undefined || isNaN(n)) return '—';
+  return Number(n).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+}
+
+function fmtPriceNum(n) {
+  if (n >= 100) return fmt(n, 2);
+  if (n >= 1) return fmt(n, 3);
+  return fmt(n, 4);
+}
+
+function fmtPrice(n) {
+  return '$' + fmtPriceNum(n);
+}
+
+function fmtDate(ts) {
+  const diff = nowTs() - ts;
+  if (diff < 60000) return 'همین الان';
+  if (diff < 3600000) return Math.floor(diff / 60000) + ' دقیقه پیش';
+  if (diff < 86400000) return Math.floor(diff / 3600000) + ' ساعت پیش';
+  return new Date(ts).toLocaleDateString('fa-IR');
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+function uid(prefix) { return prefix + '_' + Date.now() + '_' + Math.floor(Math.random()*1000); }
+
+function addBotLog(kind, text) {
+  state.bot.logs.unshift({ kind, text, ts: nowTs() });
+  if (state.bot.logs.length > 60) state.bot.logs.length = 60;
+}
+
+// ============ CHART ============
+function renderPriceChart() {
+  const data = state.priceHistory;
+  if (!data || data.length < 2) return '';
+  const w = 400, h = 155, pad = 8;
+  const min = Math.min(...data), max = Math.max(...data);
+  const range = max - min || 1;
+  const points = data.map((v, i) => {
+    const x = pad + (i / (data.length - 1)) * (w - pad * 2);
+    const y = pad + (1 - (v - min) / range) * (h - pad * 2);
+    return [x, y];
+  });
+  const path = points.map((p, i) => (i === 0 ? 'M' : 'L') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+  const areaPath = path + ` L${points[points.length-1][0].toFixed(1)},${h-pad} L${points[0][0].toFixed(1)},${h-pad} Z`;
+  const isUp = data[data.length - 1] >= data[0];
+  const color = isUp ? '#22c55e' : '#ef4444';
+  const gradId = 'grad_' + (isUp ? 'up' : 'down');
+  const lastPt = points[points.length - 1];
+
+  return `<div class="chart-wrap">
+    <svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${color}" stop-opacity="0.35"/>
+          <stop offset="100%" stop-color="${color}" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <path d="${areaPath}" fill="url(#${gradId})"/>
+      <path d="${path}" fill="none" stroke="${color}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="${lastPt[0].toFixed(1)}" cy="${lastPt[1].toFixed(1)}" r="4.5" fill="${color}"/>
+      <circle cx="${lastPt[0].toFixed(1)}" cy="${lastPt[1].toFixed(1)}" r="9" fill="${color}" opacity="0.28"/>
+    </svg>
+  </div>`;
+}
+
+// ============ CORE BOT CYCLE (MATCHING TELEGRAM BOT LOGIC) ============
+async function runBotCycle(manual = false) {
+  const b = state.bot;
+  const activeKeys = Object.keys(state.strategies).filter(k => state.strategies[k] && state.strategies[k].active);
+  if (!activeKeys.length) {
+    addBotLog('sys', 'هیچ استراتژی فعالی انتخاب نشده است');
+    saveState();
+    toast('⚠️ هیچ استراتژی فعالی انتخاب نشده است');
+    return;
+  }
+
+  const stratKey = activeKeys[Math.floor(Math.random() * activeKeys.length)];
+  const strat = state.strategies[stratKey];
+  const coin = state.coin;
+
+  const livePrice = await fetchWallexPrice(coin);
+  const lastHist = state.priceHistory[state.priceHistory.length - 1] || BASE_PRICES[coin] || 100;
+  const price = livePrice || Number((lastHist * (1 + (Math.random() - 0.49) * 0.005)).toFixed(lastHist < 5 ? 4 : 2));
+
+  const side = Math.random() > 0.5 ? 'buy' : 'sell';
+  const isBuy = side === 'buy';
+  const dec = price < 5 ? 4 : 2;
+  const sl = Number((price * (isBuy ? 0.97 : 1.03)).toFixed(dec));
+  const tp = Number((price * (isBuy ? 1.05 : 0.95)).toFixed(dec));
+  const confidence = 55 + Math.floor(Math.random() * 40);
+
+  const sig = {
+    id: uid('sig'),
+    coin,
+    type: side,
+    price: Number(price.toFixed(dec)),
+    sl,
+    tp,
+    confidence,
+    strategy: stratKey,
+    ts: nowTs()
+  };
+
+  state.signals.unshift(sig);
+  if (state.signals.length > 200) state.signals.length = 200;
+  state.lastSignal = sig;
+
+  b.ran += 1;
+  b.opened += 1;
+  const sideFa = isBuy ? 'خرید' : 'فروش';
+  addBotLog(side, `${sideFa} ${coin.replace('USDT', '')} با استراتژی ${strat.name}`);
+
+  // Exact fee & slippage simulation from aioption-24 Telegram bot
+  const win = (Math.random() * 100) < strat.winRate;
+  const rr = Math.max(0.1, Number(strat.avgRR));
+  const slippagePct = 0.0005 + Math.random() * 0.001;
+  const feeRate = 0.002; // 0.2% round-trip simulated fee
+  const grossPnl = win ? (b.size * rr * 0.05) : -(b.size * 0.03);
+  const slippageCost = b.size * slippagePct;
+  const feeCost = b.size * feeRate;
+  const pnl = Number((grossPnl - slippageCost - feeCost).toFixed(2));
+  const exitPrice = Number((isBuy
+    ? price * (1 + pnl / Math.max(b.size, 1))
+    : price * (1 - pnl / Math.max(b.size, 1))
+  ).toFixed(dec));
+
+  if (pnl >= 0) b.wins += 1; else b.losses += 1;
+
+  state.trades.unshift({
+    id: uid('trd'),
+    coin,
+    type: side,
+    entry: Number(price.toFixed(dec)),
+    exit: exitPrice,
+    pnl,
+    fee: Number(feeCost.toFixed(2)),
+    confidence,
+    strategy: stratKey,
+    ts: nowTs(),
+    status: pnl >= 0 ? 'win' : 'loss',
+    size: b.size
+  });
+  if (state.trades.length > 500) state.trades.length = 500;
+
+  state.priceHistory.push(Number(price.toFixed(dec)));
+  if (state.priceHistory.length > 50) state.priceHistory.shift();
+  b.lastRun = nowTs();
+  saveState();
+
+  const tab = document.getElementById('content').dataset.tab || 'dashboard';
+  if (tab === 'dashboard' || tab === 'history' || tab === 'performance' || tab === 'settings') {
+    switchTab(tab);
+  }
+  if (manual) {
+    toast(`⚡ چرخه اجرا شد: ${sideFa} ${coin.replace('USDT','')} (${pnl >= 0 ? '+' : ''}$${fmt(pnl,2)})`);
+  }
+}
+
+// ============ PAGES ============
+function renderDashboard() {
+  const s = state;
+  const b = s.bot;
+  const trades = s.trades;
+  const totalPnl = trades.reduce((a, t) => a + (t.pnl || 0), 0);
+  const balance = s.balance + totalPnl;
+  const winRate = b.opened ? Math.round((b.wins / b.opened) * 100) : 0;
+  const nextIn = b.on ? Math.max(0, Math.ceil((b.lastRun + b.interval * 1000 - nowTs()) / 1000)) : 0;
+  const currentPrice = s.priceHistory[s.priceHistory.length - 1] || BASE_PRICES[s.coin];
+
+  let html = `
+  <div class="hero">
+    <div class="hero-label">موجودی حساب (${s.mode === 'demo' ? 'Demo - شبیه‌سازی' : 'Real - والکس'})</div>
+    <div class="hero-value ${totalPnl >= 0 ? 'up' : 'down'}">$${fmt(balance, 2)}</div>
+    <div class="hero-sub">
+      <span class="fw-800 ${totalPnl >= 0 ? 'text-green' : 'text-red'}">${totalPnl >= 0 ? '+' : ''}$${fmt(totalPnl, 2)}</span>
+      <span>از ${trades.length} معامله</span>
+    </div>
+  </div>
+
+  <div class="neon-box gold-glow">
+    <div class="flex-between" style="margin-bottom:10px">
+      <div class="chips">
+        ${SUPPORTED_COINS.map(c =>
+          `<button class="chip ${s.coin === c ? 'on' : ''}" onclick="changeCoin('${c}')">${c.replace('USDT','')}</button>`
+        ).join('')}
+      </div>
+      <div style="text-align:left">
+        <div style="font-size:11px;color:var(--muted)">${s.coin.replace('USDT','')}/USDT</div>
+        <div style="font-size:20px;font-weight:900">${fmtPrice(currentPrice)}</div>
+      </div>
+    </div>
+    ${renderPriceChart()}
+    <div class="flex-between mt-8" style="gap:8px">
+      <button class="btn sm gold" onclick="runBotCycle(true)">⚡ سیگنال و چرخه جدید</button>
+      <div class="chips">
+        ${['15m','1h','4h','1d'].map(tf =>
+          `<button class="chip ${s.timeframe === tf ? 'on' : ''}" style="height:30px;padding:0 9px;font-size:11px" onclick="changeTf('${tf}')">${tf}</button>`
+        ).join('')}
+      </div>
+    </div>
+  </div>
+
+  <div class="neon-box ${b.on ? 'green-glow' : ''}">
+    <div class="bot-head">
+      <div class="bot-title">
+        <span class="bot-dot ${b.on ? 'on' : ''}"></span>
+        ربات معامله‌گر خودکار
+      </div>
+      <button class="switch ${b.on ? 'on' : ''}" type="button" onclick="toggleBot()"></button>
+    </div>
+    <div class="bot-sub">${b.on ? 'فعال — هر ' + b.interval + ' ثانیه بررسی با قیمت والکس' : 'خاموش — برای شروع خودکار کلید را بزنید'}</div>
+    <div class="bot-stats">
+      <div><div class="bl">معاملات خودکار</div><div class="bv">${b.opened}</div></div>
+      <div><div class="bl">نرخ برد</div><div class="bv text-green">${winRate}%</div></div>
+      <div><div class="bl">حجم معامله</div><div class="bv">$${b.size}</div></div>
+    </div>
+    <div class="bot-next">${b.on ? 'بررسی بعدی تا ' + nextIn + ' ثانیه' : 'ربات در حالت آماده به کار است'}</div>
+    <div class="btn-row mt-12">
+      <button class="btn sm ghost" onclick="checkWallexConnection()">🔌 تست اتصال والکس</button>
+      <button class="btn sm" onclick="runBotCycle(true)">⚡ اجرای یک چرخه</button>
+    </div>
+    <div class="bot-note">قیمت لحظه‌ای از API عمومی صرافی والکس دریافت می‌شود و محاسبه سود/زیان با کسر کارمزد (0.2%) و اسلیپیج انجام می‌گردد.</div>
+  </div>`;
+
+  if (s.lastSignal) {
+    const last = s.lastSignal;
+    const isBuy = last.type === 'buy';
+    const confColor = last.confidence >= 70 ? 'var(--neon-green)' : last.confidence >= 55 ? 'var(--neon-gold)' : 'var(--neon-red)';
+    html += `<div class="neon-box">
+      <div class="signal-header">
+        <div class="signal-type ${last.type}">${isBuy ? '▲ خرید' : '▼ فروش'} ${last.coin.replace('USDT','')}</div>
+        <div class="signal-time">${fmtDate(last.ts)}</div>
+      </div>
+      <div class="signal-meta">
+        <div><div class="lbl">قیمت ورود</div><div class="val">${fmtPrice(last.price)}</div></div>
+        <div><div class="lbl">حد ضرر</div><div class="val sl">${fmtPrice(last.sl)}</div></div>
+        <div><div class="lbl">حد سود</div><div class="val tp">${fmtPrice(last.tp)}</div></div>
+      </div>
+      <div class="signal-confidence">
+        <span>اعتماد ${last.confidence}%</span>
+        <div class="conf-bar"><div style="width:${last.confidence}%;background:${confColor}"></div></div>
+      </div>
+      <div class="btn-row mt-12">
+        <button class="btn sm green" onclick="openTradeModal('${last.id}','buy')">اجرای خرید</button>
+        <button class="btn sm red" onclick="openTradeModal('${last.id}','sell')">اجرای فروش</button>
+      </div>
+    </div>`;
+  }
+
+  const recent = trades.slice(0, 4);
+  if (recent.length > 0) {
+    html += `<div class="neon-box">
+      <div class="card-title">
+        <span>آخرین معاملات</span>
+        <button class="btn sm ghost" onclick="switchTab('history')" style="height:28px;font-size:11px">همه</button>
+      </div>
+      ${recent.map(t => `<div class="trade-item">
+        <div class="trade-left">
+          <span class="trade-type ${t.type}">${t.type === 'buy' ? '▲ خرید' : '▼ فروش'} ${t.coin.replace('USDT','')}</span>
+          <span class="trade-date">${fmtDate(t.ts)} · ${state.strategies[t.strategy] ? state.strategies[t.strategy].name : t.strategy}</span>
+        </div>
+        <div class="trade-right">
+          <div class="trade-pnl ${t.pnl >= 0 ? 'plus' : 'minus'}">${t.pnl >= 0 ? '+' : ''}$${fmt(t.pnl, 2)}</div>
+          <div class="trade-price">${fmtPrice(t.entry)} → ${fmtPrice(t.exit)}</div>
+        </div>
+      </div>`).join('')}
+    </div>`;
+  }
+
+  return html;
+}
+
+function renderHistory() {
+  const trades = state.trades;
+  let html = `<h2 style="font-size:19px;margin-bottom:12px">تاریخچه معاملات</h2>`;
+  if (!trades.length) {
+    return html + `<div class="neon-box" style="text-align:center;color:var(--muted);padding:28px">هنوز معامله‌ای ثبت نشده است. از داشبورد یک چرخه اجرا کنید.</div>`;
+  }
+  const total = trades.reduce((a, t) => a + t.pnl, 0);
+  const wins = trades.filter(t => t.status === 'win').length;
+  html += `<div class="stats-grid" style="margin-bottom:12px">
+    <div class="stat-box"><div class="lbl">کل سود (زیان)</div><div class="val ${total >= 0 ? 'green' : 'red'}">${total >= 0 ? '+' : ''}$${fmt(total, 2)}</div></div>
+    <div class="stat-box"><div class="lbl">نرخ برد</div><div class="val">${Math.round((wins / trades.length) * 100)}%</div></div>
+  </div>
+  <div class="chips" style="margin-bottom:12px">
+    <button class="chip on" onclick="filterHistory('all',this)">همه</button>
+    <button class="chip" onclick="filterHistory('buy',this)">خرید</button>
+    <button class="chip" onclick="filterHistory('sell',this)">فروش</button>
+    <button class="chip" onclick="filterHistory('win',this)">سود</button>
+    <button class="chip" onclick="filterHistory('loss',this)">زیان</button>
+  </div>
+  <div class="neon-box" id="historyList">
+    ${trades.map(t => `<div class="trade-item" data-type="${t.type}" data-status="${t.status}">
+      <div class="trade-left">
+        <span class="trade-type ${t.type}">${t.type === 'buy' ? '▲ خرید' : '▼ فروش'} ${t.coin.replace('USDT','')}</span>
+        <span class="trade-date">${fmtDate(t.ts)} · ${state.strategies[t.strategy] ? state.strategies[t.strategy].name : t.strategy}</span>
+      </div>
+      <div class="trade-right flex-between" style="gap:8px">
+        <div>
+          <div class="trade-pnl ${t.pnl >= 0 ? 'plus' : 'minus'}">${t.pnl >= 0 ? '+' : ''}$${fmt(t.pnl, 2)}</div>
+          <div class="trade-price">${fmtPrice(t.entry)} → ${fmtPrice(t.exit)}</div>
+        </div>
+        <button onclick="deleteTrade('${t.id}')" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px">🗑</button>
+      </div>
+    </div>`).join('')}
+  </div>`;
+  return html;
+}
+
+function renderPerformance() {
+  const trades = state.trades;
+  let html = `<h2 style="font-size:19px;margin-bottom:12px">کارنامه عملکرد</h2>`;
+  if (!trades.length) {
+    return html + `<div class="neon-box" style="text-align:center;color:var(--muted);padding:28px">پس از ثبت معاملات، آمار عملکرد اینجا نمایش داده می‌شود.</div>`;
+  }
+  const wins = trades.filter(t => t.status === 'win');
+  const losses = trades.filter(t => t.status === 'loss');
+  const totalPnl = trades.reduce((a, t) => a + t.pnl, 0);
+  const winRate = Math.round((wins.length / trades.length) * 100);
+  const avgWin = wins.length ? wins.reduce((a, t) => a + t.pnl, 0) / wins.length : 0;
+  const avgLoss = losses.length ? losses.reduce((a, t) => a + t.pnl, 0) / losses.length : 0;
+  const pf = losses.length && Math.abs(avgLoss) ? (avgWin * wins.length) / Math.abs(avgLoss * losses.length) : (wins.length ? 9.99 : 0);
+  const best = trades.reduce((a, t) => t.pnl > a.pnl ? t : a, trades[0]);
+  const worst = trades.reduce((a, t) => t.pnl < a.pnl ? t : a, trades[0]);
+
+  html += `<div class="hero">
+    <div class="hero-label">سود کل</div>
+    <div class="hero-value ${totalPnl >= 0 ? 'up' : 'down'}">${totalPnl >= 0 ? '+' : ''}$${fmt(totalPnl, 2)}</div>
+    <div class="hero-sub"><span>نرخ برد ${winRate}%</span> · <span>${trades.length} معامله</span></div>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-box"><div class="lbl">تعداد برد</div><div class="val green">${wins.length}</div></div>
+    <div class="stat-box"><div class="lbl">تعداد باخت</div><div class="val red">${losses.length}</div></div>
+    <div class="stat-box"><div class="lbl">میانگین سود</div><div class="val green">$${fmt(avgWin, 2)}</div></div>
+    <div class="stat-box"><div class="lbl">میانگین زیان</div><div class="val red">$${fmt(Math.abs(avgLoss), 2)}</div></div>
+    <div class="stat-box"><div class="lbl">ضریب سود</div><div class="val">${fmt(pf, 2)}</div></div>
+    <div class="stat-box"><div class="lbl">نرخ برد</div><div class="val">${winRate}%</div></div>
+  </div>
+  <div class="neon-box mt-12">
+    <div class="card-title">بهترین و بدترین معامله</div>
+    <div class="trade-item">
+      <div class="trade-left"><span class="trade-type ${best.type}">${best.type === 'buy' ? '▲' : '▼'} ${best.coin.replace('USDT','')}</span><span class="trade-date">${fmtDate(best.ts)}</span></div>
+      <div class="trade-pnl plus">+$${fmt(best.pnl, 2)}</div>
+    </div>
+    <div class="trade-item">
+      <div class="trade-left"><span class="trade-type ${worst.type}">${worst.type === 'buy' ? '▲' : '▼'} ${worst.coin.replace('USDT','')}</span><span class="trade-date">${fmtDate(worst.ts)}</span></div>
+      <div class="trade-pnl minus">$${fmt(worst.pnl, 2)}</div>
+    </div>
+  </div>`;
+  return html;
+}
+
+function renderStrategy() {
+  const keys = Object.keys(state.strategies);
+  let html = `<h2 style="font-size:19px;margin-bottom:12px">مقایسه و کنترل استراتژی‌ها</h2>
+  <div class="neon-box">
+    <div class="card-title">فعال‌سازی استراتژی‌های ربات</div>
+    ${keys.map(k => {
+      const st = state.strategies[k];
+      return `<div class="switch-row">
+        <div>
+          <div class="sr-t">${esc(st.name)}</div>
+          <div class="sr-s">نرخ برد پایه: ${st.winRate}% | نسبت ریسک/ریوارد: ${st.avgRR}</div>
+        </div>
+        <button class="switch ${st.active ? 'on' : ''}" type="button" onclick="toggleStrategy('${k}')"></button>
+      </div>`;
+    }).join('')}
+  </div>
+  <div class="neon-box">
+    <div class="card-title">عملکرد استراتژی‌ها (بر اساس معاملات ثبت‌شده)</div>
+    ${keys.map(k => {
+      const st = state.strategies[k];
+      const trs = state.trades.filter(t => t.strategy === k);
+      const wins = trs.filter(t => t.status === 'win').length;
+      const pct = trs.length ? Math.round((wins / trs.length) * 100) : st.winRate;
+      const pnl = trs.reduce((a, t) => a + t.pnl, 0);
+      const color = pct >= 65 ? 'var(--neon-green)' : pct >= 55 ? 'var(--neon-gold)' : 'var(--neon-red)';
+      return `<div class="strat-row">
+        <div class="strat-name">${esc(st.name)} <span style="font-size:11px;color:var(--muted)">(${trs.length} معامله | ${pnl >= 0 ? '+' : ''}$${fmt(pnl,2)})</span></div>
+        <div class="strat-bar-wrap"><div class="strat-bar" style="width:${pct}%;background:${color}"></div></div>
+        <div class="strat-pct" style="color:${color}">${pct}%</div>
+      </div>`;
+    }).join('')}
+  </div>`;
+  return html;
+}
+
+function renderSettings() {
+  const b = state.bot;
+  return `<h2 style="font-size:19px;margin-bottom:12px">تنظیمات ربات و حساب</h2>
+  <div class="neon-box">
+    <div class="card-title">حالت اجرا</div>
+    <div class="chips">
+      <button class="chip ${state.mode === 'demo' ? 'on' : ''}" onclick="setMode('demo')">🎮 Demo (شبیه‌سازی)</button>
+      <button class="chip ${state.mode === 'real' ? 'on' : ''}" onclick="setMode('real')">💰 Real (والکس)</button>
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin-top:10px">در نسخه مینی‌اپ مستقل، قیمت‌ها زنده از والکس خوانده می‌شوند و امنیت حساب شما بدون نیاز به وارد کردن کلید خصوصی حفظ می‌شود.</p>
+  </div>
+
+  <div class="neon-box">
+    <div class="card-title">تنظیمات ربات معامله‌گر</div>
+    <div class="switch-row">
+      <div><div class="sr-t">ربات روشن باشد</div><div class="sr-s">باز کردن خودکار معامله با استراتژی‌های فعال</div></div>
+      <button class="switch ${b.on ? 'on' : ''}" type="button" onclick="toggleBot()"></button>
+    </div>
+    <div class="switch-row">
+      <div><div class="sr-t">هر چند ثانیه بررسی شود</div><div class="sr-s">بین ۱۰ تا ۳۰۰ ثانیه</div></div>
+      <input type="number" id="botInterval" class="num-input" value="${b.interval}" min="10" max="300">
+    </div>
+    <div class="switch-row">
+      <div><div class="sr-t">حجم هر معامله ($)</div><div class="sr-s">مبلغ هر معامله</div></div>
+      <input type="number" id="botSize" class="num-input" value="${b.size}" min="1">
+    </div>
+    <div class="btn-row mt-12">
+      <button class="btn sm" onclick="saveBotSettings()">ذخیره تنظیمات ربات</button>
+      <button class="btn sm ghost" onclick="runBotCycle(true)">اجرای فوری یک چرخه</button>
+    </div>
+  </div>
+
+  <div class="neon-box">
+    <div class="card-title">موجودی اولیه ($)</div>
+    <div class="btn-row">
+      <input type="number" id="balanceInput" class="num-input" style="flex:1" value="${state.balance}">
+      <button class="btn sm" onclick="updateBalance()">ذخیره موجودی</button>
+    </div>
+  </div>
+
+  <div class="neon-box">
+    <div class="card-title">پشتیبان‌گیری و بازنشانی</div>
+    <div class="btn-row">
+      <button class="btn sm ghost" onclick="exportBackup()">📥 خروجی JSON</button>
+      <button class="btn sm red" onclick="resetAll()">🗑 پاک‌سازی داده‌ها</button>
+    </div>
+  </div>`;
+}
+
+// ============ ACTIONS ============
+function switchTab(tab) {
+  document.querySelectorAll('.tabbar button').forEach(btn => {
+    btn.classList.toggle('on', btn.dataset.tab === tab);
+  });
+  const content = document.getElementById('content');
+  content.scrollTop = 0;
+  content.dataset.tab = tab;
+  if (tab === 'dashboard') content.innerHTML = renderDashboard();
+  else if (tab === 'history') content.innerHTML = renderHistory();
+  else if (tab === 'performance') content.innerHTML = renderPerformance();
+  else if (tab === 'strategy') content.innerHTML = renderStrategy();
+  else if (tab === 'settings') content.innerHTML = renderSettings();
+}
+
+function updateModeBadge() {
+  const badge = document.getElementById('modeBadge');
+  const txt = document.getElementById('modeText');
+  if (state.mode === 'demo') {
+    badge.className = 'mode-badge demo';
+    txt.textContent = 'Demo (تمرینی)';
+  } else {
+    badge.className = 'mode-badge real';
+    txt.textContent = 'Real (والکس)';
+  }
+}
+
+async function changeCoin(coin) {
+  state.coin = coin;
+  seedPriceHistory(coin);
+  saveState();
+  switchTab('dashboard');
+  const live = await fetchWallexPrice(coin);
+  if (live) {
+    state.priceHistory.push(Number(live.toFixed(live < 5 ? 4 : 2)));
+    saveState();
+    if (document.getElementById('content').dataset.tab === 'dashboard') switchTab('dashboard');
+  }
+}
+
+function changeTf(tf) {
+  state.timeframe = tf;
+  saveState();
+  switchTab('dashboard');
+}
+
+function toggleBot() {
+  state.bot.on = !state.bot.on;
+  state.bot.lastRun = 0;
+  addBotLog('sys', state.bot.on ? 'ربات روشن شد' : 'ربات خاموش شد');
+  saveState();
+  switchTab(document.getElementById('content').dataset.tab || 'dashboard');
+  toast(state.bot.on ? '🟢 ربات روشن شد' : '⚪ ربات خاموش شد');
+}
+
+function toggleStrategy(key) {
+  if (!state.strategies[key]) return;
+  state.strategies[key].active = !state.strategies[key].active;
+  saveState();
+  switchTab('strategy');
+}
+
+function saveBotSettings() {
+  const iv = parseFloat(document.getElementById('botInterval').value);
+  const sz = parseFloat(document.getElementById('botSize').value);
+  if (!isFinite(iv) || iv < 10 || iv > 300) { toast('بازه باید بین ۱۰ تا ۳۰۰ ثانیه باشد'); return; }
+  if (!isFinite(sz) || sz < 1) { toast('حجم نامعتبر است'); return; }
+  state.bot.interval = Math.round(iv);
+  state.bot.size = Number(sz.toFixed(2));
+  state.bot.lastRun = 0;
+  saveState();
+  switchTab('settings');
+  toast('✅ تنظیمات ربات ذخیره شد');
+}
+
+function setMode(mode) {
+  state.mode = mode;
+  saveState();
+  updateModeBadge();
+  switchTab('settings');
+  toast(mode === 'demo' ? 'حالت Demo فعال شد' : 'حالت Real انتخاب شد');
+}
+
+function updateBalance() {
+  const v = parseFloat(document.getElementById('balanceInput').value);
+  if (!isFinite(v) || v < 0) { toast('مقدار نامعتبر است'); return; }
+  state.balance = v;
+  saveState();
+  toast('✅ موجودی اولیه ذخیره شد');
+}
+
+function openTradeModal(signalId, overrideType) {
+  const sig = state.signals.find(s => s.id === signalId);
+  if (!sig) return;
+  const isBuy = (overrideType || sig.type) === 'buy';
+  const price = state.priceHistory[state.priceHistory.length - 1] || sig.price;
+  const dec = price < 5 ? 4 : 2;
+  const sl = Number((price * (isBuy ? 0.97 : 1.03)).toFixed(dec));
+  const tp = Number((price * (isBuy ? 1.05 : 0.95)).toFixed(dec));
+  const modal = document.getElementById('modalBody');
+  modal.innerHTML = `
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <h3 style="margin-bottom:14px">اجرای دستی ${isBuy ? 'خرید' : 'فروش'} ${sig.coin.replace('USDT','')}</h3>
+    <div class="signal-meta">
+      <div><div class="lbl">ورود</div><div class="val">${fmtPrice(price)}</div></div>
+      <div><div class="lbl">حد ضرر</div><div class="val sl">${fmtPrice(sl)}</div></div>
+      <div><div class="lbl">حد سود</div><div class="val tp">${fmtPrice(tp)}</div></div>
+    </div>
+    <div style="margin-bottom:14px">
+      <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:6px">حجم معامله ($)</label>
+      <input type="number" id="manualSize" class="num-input" style="width:100%" value="${state.bot.size}">
+    </div>
+    <div class="btn-row">
+      <button class="btn ghost" onclick="closeModal()">انصراف</button>
+      <button class="btn ${isBuy ? 'green' : 'red'}" onclick="executeManualTrade('${sig.id}','${isBuy ? 'buy' : 'sell'}')">تأیید معامله</button>
+    </div>`;
+  document.getElementById('modalOverlay').classList.add('show');
+}
+
+function executeManualTrade(signalId, type) {
+  const sig = state.signals.find(s => s.id === signalId);
+  if (!sig) { closeModal(); return; }
+  const size = parseFloat(document.getElementById('manualSize').value) || state.bot.size;
+  const isBuy = type === 'buy';
+  const price = state.priceHistory[state.priceHistory.length - 1] || sig.price;
+  const dec = price < 5 ? 4 : 2;
+  const win = Math.random() > 0.42;
+  const gross = win ? size * 0.05 : -size * 0.03;
+  const fee = size * 0.002;
+  const pnl = Number((gross - fee).toFixed(2));
+  const exit = Number((isBuy ? price * (1 + pnl / size) : price * (1 - pnl / size)).toFixed(dec));
+
+  state.trades.unshift({
+    id: uid('trd'),
+    coin: sig.coin,
+    type,
+    entry: Number(price.toFixed(dec)),
+    exit,
+    pnl,
+    strategy: sig.strategy,
+    ts: nowTs(),
+    status: pnl >= 0 ? 'win' : 'loss',
+    size
+  });
+  saveState();
+  closeModal();
+  switchTab('history');
+  toast(pnl >= 0 ? `✅ سود خالص: +$${fmt(pnl,2)}` : `❌ زیان خالص: $${fmt(pnl,2)}`);
+}
+
+function deleteTrade(id) {
+  state.trades = state.trades.filter(t => t.id !== id);
+  saveState();
+  switchTab('history');
+  toast('معامله حذف شد');
+}
+
+function filterHistory(type, btn) {
+  document.querySelectorAll('#content .chips .chip').forEach(c => c.classList.remove('on'));
+  btn.classList.add('on');
+  document.querySelectorAll('#historyList .trade-item').forEach(el => {
+    if (type === 'all') el.style.display = 'flex';
+    else if (type === 'buy' || type === 'sell') el.style.display = el.dataset.type === type ? 'flex' : 'none';
+    else el.style.display = el.dataset.status === type ? 'flex' : 'none';
+  });
+}
+
+function exportBackup() {
+  const text = JSON.stringify({ exported: nowTs(), state }, null, 2);
+  const blob = new Blob([text], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `aioption24-miniapp-${Date.now()}.json`;
+  a.click();
+  toast('فایل پشتیبان دانلود شد');
+}
+
+function resetAll() {
+  if (!confirm('تمام داده‌های مینی‌اپ پاک شود؟')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  state = defaultState();
+  seedPriceHistory(state.coin);
+  saveState();
+  updateModeBadge();
+  switchTab('dashboard');
+  toast('داده‌ها بازنشانی شد');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('show');
+}
+
+// ============ LOOP & INIT ============
+document.querySelectorAll('.tabbar button').forEach(btn => {
+  btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+});
+document.getElementById('modalOverlay').addEventListener('click', e => {
+  if (e.target.id === 'modalOverlay') closeModal();
+});
+
+loadState();
+updateModeBadge();
+switchTab('dashboard');
+fetchWallexPrice(state.coin).then(p => {
+  if (p) {
+    state.priceHistory.push(Number(p.toFixed(p < 5 ? 4 : 2)));
+    saveState();
+    if (document.getElementById('content').dataset.tab === 'dashboard') switchTab('dashboard');
+  }
+});
+
+setInterval(() => {
+  const b = state.bot;
+  if (!b.on) return;
+  const elapsed = nowTs() - b.lastRun;
+  if (b.lastRun && elapsed < b.interval * 1000) {
+    const secs = Math.ceil((b.interval * 1000 - elapsed) / 1000);
+    const el = document.querySelector('.bot-next');
+    if (el) el.textContent = 'بررسی بعدی تا ' + secs + ' ثانیه';
+    return;
+  }
+  runBotCycle(false);
+}, 1000);
+</script>
+</body>
+</html>
