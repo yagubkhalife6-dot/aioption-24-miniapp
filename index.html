@@ -347,6 +347,60 @@ body {
   .modal-overlay { align-items:center; padding:20px; }
 }
 </style>
+
+<style id="aioption-24-neon-bull-theme">
+  :root {
+    --neon-gold: #ffd166;
+    --neon-green: #22ff88;
+    --neon-blue: #38bdf8;
+  }
+
+  .aioption-bull-target-card {
+    position: relative !important;
+    overflow: hidden !important;
+    border-radius: 18px !important;
+    border: 1px solid rgba(56, 189, 248, 0.36) !important;
+    box-shadow:
+      0 0 18px rgba(56, 189, 248, 0.14),
+      0 0 26px rgba(34, 255, 136, 0.09),
+      0 0 14px rgba(255, 209, 102, 0.07) !important;
+  }
+
+  .aioption-bull-bg-layer {
+    position: absolute !important;
+    inset: 0 !important;
+    background-image: url("./bull.jpg") !important;
+    background-size: cover !important;
+    background-position: center 45% !important;
+    background-repeat: no-repeat !important;
+    opacity: 0.34 !important;
+    filter: contrast(1.15) saturate(1.22) brightness(0.98) !important;
+    pointer-events: none !important;
+    z-index: 0 !important;
+  }
+
+  .aioption-bull-overlay-layer {
+    position: absolute !important;
+    inset: 0 !important;
+    background:
+      radial-gradient(circle at 15% 18%, rgba(56, 189, 248, 0.16), transparent 55%),
+      radial-gradient(circle at 85% 80%, rgba(34, 255, 136, 0.14), transparent 55%),
+      linear-gradient(180deg, rgba(6, 12, 20, 0.35) 0%, rgba(6, 12, 20, 0.68) 100%) !important;
+    pointer-events: none !important;
+    z-index: 1 !important;
+  }
+
+  .aioption-bull-target-card > :not(.aioption-bull-bg-layer):not(.aioption-bull-overlay-layer) {
+    position: relative !important;
+    z-index: 2 !important;
+  }
+
+  .aioption-bull-target-card button,
+  .aioption-bull-target-card [role="button"] {
+    box-shadow: 0 0 12px rgba(255, 209, 102, 0.22) !important;
+  }
+</style>
+
 </head>
 <body>
 <div class="app">
@@ -1210,5 +1264,64 @@ setInterval(() => {
   runBotCycle(false);
 }, 1000);
 </script>
+
+<script id="aioption-24-neon-bull-script">
+(function() {
+  function applyBullToChartCard() {
+    const allEls = Array.from(document.querySelectorAll("div, section, article"));
+    let targetCard = null;
+
+    // اول کوچک‌ترین کادری را پیدا می‌کنیم که هم "سیگنال و چرخه جدید" دارد و هم نمودار یا ارز را شامل می‌شود
+    const matches = allEls.filter(el => {
+      const txt = el.innerText || "";
+      const rect = el.getBoundingClientRect();
+      const hasSignalBtn = txt.includes("سیگنال و چرخه جدید");
+      const hasMarketInfo = txt.includes("/USDT") || txt.includes("BNB") || txt.includes("15m") || el.querySelector("svg, canvas");
+      return hasSignalBtn && hasMarketInfo && rect.width > 180 && rect.height > 180 && rect.height < window.innerHeight * 0.85;
+    });
+
+    if (matches.length > 0) {
+      // کوچک‌ترین کادر منطبق معمولاً دقیقاً خودِ کارت نمودار است
+      matches.sort((a, b) => {
+        const ra = a.getBoundingClientRect();
+        const rb = b.getBoundingClientRect();
+        return (ra.width * ra.height) - (rb.width * rb.height);
+      });
+      targetCard = matches[0];
+    }
+
+    if (!targetCard) return;
+
+    targetCard.classList.add("aioption-bull-target-card");
+
+    if (!targetCard.querySelector(".aioption-bull-bg-layer")) {
+      const bg = document.createElement("div");
+      bg.className = "aioption-bull-bg-layer";
+      targetCard.insertBefore(bg, targetCard.firstChild);
+    }
+
+    if (!targetCard.querySelector(".aioption-bull-overlay-layer")) {
+      const overlay = document.createElement("div");
+      overlay.className = "aioption-bull-overlay-layer";
+      const bgEl = targetCard.querySelector(".aioption-bull-bg-layer");
+      targetCard.insertBefore(overlay, bgEl ? bgEl.nextSibling : targetCard.firstChild);
+    }
+  }
+
+  const observer = new MutationObserver(() => applyBullToChartCard());
+  observer.observe(document.documentElement, { childList: true, subtree: true });
+
+  window.addEventListener("load", () => {
+    applyBullToChartCard();
+    setTimeout(applyBullToChartCard, 300);
+    setTimeout(applyBullToChartCard, 1000);
+    setTimeout(applyBullToChartCard, 2200);
+  });
+
+  setTimeout(applyBullToChartCard, 150);
+  setTimeout(applyBullToChartCard, 700);
+})();
+</script>
+
 </body>
 </html>
