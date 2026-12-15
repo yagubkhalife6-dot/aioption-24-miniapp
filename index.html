@@ -348,94 +348,31 @@ body {
 }
 </style>
 
-<style id="aioption-24-neon-bull-theme">
-  :root {
-    --neon-gold: #ffd43b;
-    --neon-green: #00ff94;
-    --neon-blue: #00e5ff;
-  }
-
-  /* درخشش نعونی تمیز و شفاف روی کارت‌ها */
-  .card, .panel, .box, [class*="card"], [class*="panel"] {
-    border: 1px solid rgba(0, 229, 255, 0.58) !important;
-    box-shadow:
-      0 0 10px rgba(0, 229, 255, 0.32),
-      0 0 22px rgba(0, 255, 148, 0.16),
-      inset 0 0 10px rgba(0, 229, 255, 0.10) !important;
-  }
-
-  /* دکمه‌های فعال (مثل BNB و 15m) با درخشش نعونی آبی-سبز */
-  button[class*="active"], [aria-pressed="true"], .active {
-    box-shadow:
-      0 0 12px rgba(0, 229, 255, 0.65),
-      0 0 24px rgba(0, 255, 148, 0.25) !important;
-  }
-
-  /* دکمه‌های طلایی شاخص با نئون طلایی تمیز */
-  button[class*="gold"], button[class*="primary"], .btn-gold, .btn-primary {
-    border: 1px solid rgba(255, 212, 59, 0.92) !important;
-    box-shadow:
-      0 0 14px rgba(255, 212, 59, 0.65),
-      0 0 28px rgba(255, 212, 59, 0.28) !important;
-  }
-
-  /* کادر نمودار با نئون چندرنگ متعادل (آبی + سبز + طلایی) */
-  .aioption-bull-target-card {
+<style id="aioption-24-bull-only-style">
+  .aioption-bull-card {
     position: relative !important;
     overflow: hidden !important;
-    border-radius: 18px !important;
-    border: 1.5px solid rgba(0, 229, 255, 0.72) !important;
-    background:
-      radial-gradient(circle at 12% 15%, rgba(0, 229, 255, 0.18), transparent 45%),
-      radial-gradient(circle at 88% 82%, rgba(0, 255, 148, 0.16), transparent 45%),
-      radial-gradient(circle at 78% 18%, rgba(255, 212, 59, 0.12), transparent 42%),
-      linear-gradient(160deg, #060d18 0%, #07171c 55%, #09121a 100%) !important;
-    box-shadow:
-      0 0 14px rgba(0, 229, 255, 0.42),
-      0 0 28px rgba(0, 255, 148, 0.24),
-      0 0 36px rgba(255, 212, 59, 0.14),
-      inset 0 0 16px rgba(0, 229, 255, 0.12) !important;
   }
 
-  /* تصویر گاو وحشی با لبه‌های محو و یکپارچه داخل کادر نمودار */
-  .aioption-bull-bg-layer {
+  .aioption-bull-bg-only {
     position: absolute !important;
     left: 50% !important;
     top: 55% !important;
     transform: translate(-50%, -50%) !important;
-    width: 88% !important;
-    height: 70% !important;
+    width: 86% !important;
+    height: 68% !important;
     background-image: url("./bull.jpg") !important;
     background-size: contain !important;
     background-position: center center !important;
     background-repeat: no-repeat !important;
-    opacity: 0.46 !important;
-    -webkit-mask-image: radial-gradient(ellipse 74% 68% at 50% 50%, #000 52%, rgba(0,0,0,0.45) 76%, transparent 100%) !important;
-    mask-image: radial-gradient(ellipse 74% 68% at 50% 50%, #000 52%, rgba(0,0,0,0.45) 76%, transparent 100%) !important;
-    filter: contrast(1.22) saturate(1.25) brightness(1.04) !important;
+    opacity: 0.48 !important;
     pointer-events: none !important;
     z-index: 0 !important;
   }
 
-  /* لایه نور و هاله نعونی ملایم بدون ایجاد کادر تیره */
-  .aioption-bull-overlay-layer {
-    position: absolute !important;
-    inset: 0 !important;
-    background:
-      radial-gradient(circle at 22% 28%, rgba(0, 229, 255, 0.14), transparent 52%),
-      radial-gradient(circle at 78% 72%, rgba(0, 255, 148, 0.14), transparent 52%) !important;
-    pointer-events: none !important;
-    z-index: 1 !important;
-  }
-
-  .aioption-bull-target-card > :not(.aioption-bull-bg-layer):not(.aioption-bull-overlay-layer) {
+  .aioption-bull-card > :not(.aioption-bull-bg-only) {
     position: relative !important;
-    z-index: 2 !important;
-  }
-
-  .aioption-bull-target-card svg path,
-  .aioption-bull-target-card svg polyline {
-    filter: drop-shadow(0 0 8px rgba(0, 255, 148, 0.85)) drop-shadow(0 0 16px rgba(0, 255, 148, 0.35)) !important;
+    z-index: 1 !important;
   }
 </style>
 
@@ -1303,12 +1240,15 @@ setInterval(() => {
 }, 1000);
 </script>
 
-<script id="aioption-24-neon-bull-script">
+<script id="aioption-24-bull-only-script">
 (function() {
-  function applyBullToChartCard() {
-    const allEls = Array.from(document.querySelectorAll("div, section, article"));
-    let targetCard = null;
+  function keepBullInChartCard() {
+    document.querySelectorAll(".aioption-neon-card, .aioption-neon-gold-btn, .aioption-neon-active-btn, .aioption-bull-target-card").forEach(el => {
+      el.classList.remove("aioption-neon-card", "aioption-neon-gold-btn", "aioption-neon-active-btn", "aioption-bull-target-card");
+    });
+    document.querySelectorAll(".aioption-bull-overlay-layer").forEach(el => el.remove());
 
+    const allEls = Array.from(document.querySelectorAll("div, section, article"));
     const matches = allEls.filter(el => {
       const txt = el.innerText || "";
       const rect = el.getBoundingClientRect();
@@ -1317,45 +1257,35 @@ setInterval(() => {
       return hasSignalBtn && hasMarketInfo && rect.width > 180 && rect.height > 180 && rect.height < window.innerHeight * 0.85;
     });
 
-    if (matches.length > 0) {
-      matches.sort((a, b) => {
-        const ra = a.getBoundingClientRect();
-        const rb = b.getBoundingClientRect();
-        return (ra.width * ra.height) - (rb.width * rb.height);
-      });
-      targetCard = matches[0];
-    }
+    if (!matches.length) return;
 
-    if (!targetCard) return;
+    matches.sort((a, b) => {
+      const ra = a.getBoundingClientRect();
+      const rb = b.getBoundingClientRect();
+      return (ra.width * ra.height) - (rb.width * rb.height);
+    });
 
-    targetCard.classList.add("aioption-bull-target-card");
+    const chartCard = matches[0];
+    chartCard.classList.add("aioption-bull-card");
 
-    if (!targetCard.querySelector(".aioption-bull-bg-layer")) {
+    if (!chartCard.querySelector(".aioption-bull-bg-only")) {
       const bg = document.createElement("div");
-      bg.className = "aioption-bull-bg-layer";
-      targetCard.insertBefore(bg, targetCard.firstChild);
-    }
-
-    if (!targetCard.querySelector(".aioption-bull-overlay-layer")) {
-      const overlay = document.createElement("div");
-      overlay.className = "aioption-bull-overlay-layer";
-      const bgEl = targetCard.querySelector(".aioption-bull-bg-layer");
-      targetCard.insertBefore(overlay, bgEl ? bgEl.nextSibling : targetCard.firstChild);
+      bg.className = "aioption-bull-bg-only";
+      chartCard.insertBefore(bg, chartCard.firstChild);
     }
   }
 
-  const observer = new MutationObserver(() => applyBullToChartCard());
+  const observer = new MutationObserver(() => keepBullInChartCard());
   observer.observe(document.documentElement, { childList: true, subtree: true });
 
   window.addEventListener("load", () => {
-    applyBullToChartCard();
-    setTimeout(applyBullToChartCard, 300);
-    setTimeout(applyBullToChartCard, 1000);
-    setTimeout(applyBullToChartCard, 2200);
+    keepBullInChartCard();
+    setTimeout(keepBullInChartCard, 350);
+    setTimeout(keepBullInChartCard, 1100);
   });
 
-  setTimeout(applyBullToChartCard, 150);
-  setTimeout(applyBullToChartCard, 700);
+  setTimeout(keepBullInChartCard, 150);
+  setTimeout(keepBullInChartCard, 700);
 })();
 </script>
 
