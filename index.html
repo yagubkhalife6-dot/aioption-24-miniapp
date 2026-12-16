@@ -521,24 +521,47 @@ function seedPriceHistory(coin) {
 
 // ============ WALLEX API INTEGRATION ============
 async function fetchWallexPrice(symbol) {
-  try {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 7000);
-    const res = await fetch(WALLEX_MARKETS_URL, { signal: ctrl.signal });
-    clearTimeout(timer);
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const json = await res.json();
-    const symbols = (json.result && json.result.symbols) || {};
+  const targetUrl = WALLEX_MARKETS_URL || 'https://api.wallex.ir/v1/markets';
+  const candidates = [
+    targetUrl,
+    'https://api.allorigins.win/raw?url=' + encodeURIComponent(targetUrl),
+    'https://corsproxy.io/?' + encodeURIComponent(targetUrl)
+  ];
+
+  function extractPriceFromJson(json) {
+    const symbols = (json && json.result && json.result.symbols) || {};
     const item = symbols[symbol];
     const stats = item && item.stats;
     const rawPrice = stats && (stats.lastPrice || stats.bidPrice || stats.askPrice);
     const price = parseFloat(rawPrice);
-    if (isFinite(price) && price > 0) {
-      state.wallexOnline = true;
-      updateWallexBadge(true);
-      return price;
-    }
-  } catch(e) {}
+    return (isFinite(price) && price > 0) ? price : null;
+  }
+
+  for (const url of candidates) {
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 6500);
+      const res = await fetch(url, { signal: ctrl.signal, cache: 'no-store' });
+      clearTimeout(timer);
+      if (!res.ok) continue;
+
+      const text = await res.text();
+      let json = null;
+      try {
+        json = JSON.parse(text);
+      } catch (parseErr) {
+        continue;
+      }
+
+      const price = extractPriceFromJson(json);
+      if (price !== null) {
+        state.wallexOnline = true;
+        updateWallexBadge(true);
+        return price;
+      }
+    } catch (e) {}
+  }
+
   state.wallexOnline = false;
   updateWallexBadge(false);
   return null;
