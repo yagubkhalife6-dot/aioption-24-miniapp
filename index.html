@@ -520,50 +520,92 @@ function seedPriceHistory(coin) {
 }
 
 // ============ WALLEX API INTEGRATION ============
-async function fetchWallexPrice(symbol) {
-  const targetUrl = WALLEX_MARKETS_URL || 'https://api.wallex.ir/v1/markets';
-  const candidates = [
-    targetUrl,
-    'https://api.allorigins.win/raw?url=' + encodeURIComponent(targetUrl),
-    'https://corsproxy.io/?' + encodeURIComponent(targetUrl)
+async function fetchWallexPrice(symbol = "BNBUSDT") {
+  const cleanSym = String(symbol || "BNBUSDT").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const renderBase = "https://aioption-24-tg-bot.onrender.com";
+  const wallexUrl = "https://api.wallex.ir/v1/markets";
+
+  const endpoints = [
+    `${renderBase}/api/prices?symbol=${encodeURIComponent(cleanSym)}`,
+    `${renderBase}/api/prices`,
+    `${renderBase}/price?symbol=${encodeURIComponent(cleanSym)}`,
+    `${renderBase}/markets`,
+    wallexUrl,
+    "https://api.allorigins.win/raw?url=" + encodeURIComponent(wallexUrl),
+    "https://corsproxy.io/?" + encodeURIComponent(wallexUrl),
+    "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(wallexUrl)
   ];
 
-  function extractPriceFromJson(json) {
-    const symbols = (json && json.result && json.result.symbols) || {};
-    const item = symbols[symbol];
-    const stats = item && item.stats;
-    const rawPrice = stats && (stats.lastPrice || stats.bidPrice || stats.askPrice);
-    const price = parseFloat(rawPrice);
-    return (isFinite(price) && price > 0) ? price : null;
-  }
+  const extractPrice = (payload) => {
+    if (!payload) return null;
+    let obj = payload;
+    if (typeof payload === "string") {
+      try { obj = JSON.parse(payload); } catch (_) { return null; }
+    }
+    if (obj && typeof obj.contents === "string") {
+      try { obj = JSON.parse(obj.contents); } catch (_) { return null; }
+    }
 
-  for (const url of candidates) {
+    // Direct price field if single symbol endpoint returned { ok: true, price: ... }
+    if (typeof obj?.price !== "undefined") {
+      const p = Number(obj.price);
+      if (Number.isFinite(p) && p > 0) return p;
+    }
+
+    // Map field like { prices: { BNBUSDT: 650.12 } }
+    if (obj?.prices && typeof obj.prices[cleanSym] !== "undefined") {
+      const p = Number(obj.prices[cleanSym]);
+      if (Number.isFinite(p) && p > 0) return p;
+    }
+
+    const symObj =
+      obj?.result?.symbols?.[cleanSym] ||
+      obj?.symbols?.[cleanSym] ||
+      obj?.data?.[cleanSym] ||
+      null;
+    if (!symObj) return null;
+
+    const stats = symObj.stats || symObj;
+    const rawPrice =
+      stats.lastPrice ??
+      stats.bidPrice ??
+      stats.askPrice ??
+      symObj.lastPrice ??
+      symObj.price ??
+      null;
+    const num = Number(rawPrice);
+    return Number.isFinite(num) && num > 0 ? num : null;
+  };
+
+  let lastErr = "عدم پاسخ از سرور Render یا مسیرهای جایگزین";
+  for (const target of endpoints) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
     try {
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 6500);
-      const res = await fetch(url, { signal: ctrl.signal, cache: 'no-store' });
+      const res = await fetch(target, {
+        method: "GET",
+        cache: "no-store",
+        signal: controller.signal
+      });
       clearTimeout(timer);
-      if (!res.ok) continue;
-
-      const text = await res.text();
-      let json = null;
-      try {
-        json = JSON.parse(text);
-      } catch (parseErr) {
+      if (!res.ok) {
+        lastErr = `HTTP ${res.status}`;
         continue;
       }
-
-      const price = extractPriceFromJson(json);
+      const text = await res.text();
+      const price = extractPrice(text);
       if (price !== null) {
-        state.wallexOnline = true;
-        updateWallexBadge(true);
+        window.__lastWallexError = null;
         return price;
       }
-    } catch (e) {}
+      lastErr = "داده قیمت در پاسخ یافت نشد";
+    } catch (err) {
+      clearTimeout(timer);
+      lastErr = err && err.name === "AbortError" ? "اتمام زمان (Timeout)" : (err?.message || "خطای شبکه/CORS");
+    }
   }
 
-  state.wallexOnline = false;
-  updateWallexBadge(false);
+  window.__lastWallexError = lastErr;
   return null;
 }
 
